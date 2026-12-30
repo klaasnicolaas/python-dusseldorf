@@ -2,7 +2,13 @@
 
 from .dusseldorf import ODPDusseldorf
 from .exceptions import ODPDusseldorfConnectionError, ODPDusseldorfError
-from .models import DisabledParking, Garage, ParkAndRide
+from .models import (
+    DisabledParking,
+    Garage,
+    ParkAndRide,
+    ParkingCollection,
+    ParkingRecord,
+)
 
 __all__ = [
     "DisabledParking",
@@ -11,4 +17,6 @@ __all__ = [
     "ODPDusseldorfConnectionError",
     "ODPDusseldorfError",
     "ParkAndRide",
+    "ParkingCollection",
+    "ParkingRecord",
 ]

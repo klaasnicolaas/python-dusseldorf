@@ -34,7 +34,7 @@ pip install dusseldorf
 
 You can read the following datasets with this package:
 
-- [Disabled parking spaces / allgemeinen Behindertenparkplätze][disabled_parking] (315)
+- [Disabled parking spaces / allgemeinen Behindertenparkplätze][disabled_parking]
 - [Park and rides locations / Park + Ride Anlagen][park_and_rides] (35)
 - [Garage locations / Parkhäuser][garages] (55)
 
@@ -47,10 +47,17 @@ There are a number of parameters you can set to retrieve the data:
 
 ### Disabled parking spaces
 
+Use `await client.parking_collection()` for an all-or-error WFS response.
+Each record exposes the full feature `id`, the parsed `parking` model and the
+original `source_attributes`. The client checks matched, returned and unique
+counts and rejects partial responses. The selection covers published points,
+not a verified count of every bay in the city. `disabled_parkings()` still
+returns a list. Both methods preserve an unknown capacity as `None`.
+
 | Variable | Type | Description |
 | :------- | :--- | :---------- |
 | `entry_id` | string | The ID of the parking spot |
-| `number` | integer | The number of parking spots on this location |
+| `number` | integer or None | The number of parking spots on this location |
 | `address` | string | The address of the parking spot |
 | `district` | string | The district location of the parking spot |
 | `time_limit` | string | Some locations have window times where the location is only specific for disabled parking, outside these times everyone is allowed to park there |
