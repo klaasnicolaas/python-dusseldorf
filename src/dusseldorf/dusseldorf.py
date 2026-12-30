@@ -12,7 +12,7 @@ from aiohttp import ClientError, ClientSession, hdrs
 from yarl import URL
 
 from .exceptions import ODPDusseldorfConnectionError, ODPDusseldorfError
-from .models import DisabledParking, Garage, ParkAndRide
+from .models import DisabledParking, Garage, ParkAndRide, ParkingCollection
 
 VERSION: str = metadata.version("dusseldorf")
 
@@ -110,18 +110,32 @@ class ODPDusseldorf:
             A list of disabled parking objects.
 
         """
-        locations = await self._request(
+        locations = await self._parking_features()
+        return [DisabledParking.from_dict(item) for item in locations["features"]]
+
+    async def parking_collection(self) -> ParkingCollection:
+        """Fetch the complete disabled parking layer or fail."""
+        try:
+            return ParkingCollection.from_dict(await self._parking_features())
+        except (ValueError, KeyError, TypeError, AttributeError, OverflowError) as err:
+            msg = "Invalid Düsseldorf parking collection"
+            raise ODPDusseldorfError(msg) from err
+
+    async def _parking_features(self) -> dict[str, Any]:
+        """Ask the municipal WFS for WGS84 GeoJSON with matched and returned totals."""
+        return await self._request(
             host="maps.duesseldorf.de",
             path="/services/verkehr/wfs",
             uri="wfs",
             params={
+                "service": "WFS",
+                "version": "2.0.0",
                 "request": "GetFeature",
-                "typeName": "verkehr:behindertenparkplatz",
+                "typeNames": "verkehr:behindertenparkplatz",
                 "outputFormat": "application/json",
                 "srsName": "EPSG:4326",
             },
         )
-        return [DisabledParking.from_dict(item) for item in locations["features"]]
 
     async def garages(self, limit: int = 10) -> list[Garage]:
         """Get list of garages.
